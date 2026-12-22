@@ -1046,7 +1046,7 @@ final class LoomMetalGlassPipelines {
         if let completion {
             cb.addCompletedHandler { done in
                 let ok = done.error == nil
-                let seconds = done.gpuEndTime - done.gpuStartTime
+                let seconds = done.loomGPUSeconds
                 DispatchQueue.main.async { completion(ok, seconds) }
             }
             cb.commit()
@@ -1646,5 +1646,12 @@ extension Renderer {
         metalGlass.busy = busy
         if drawn > 0 { metalGlass.record(pass: CACurrentMediaTime() - start) } else { metalGlass.record(hash: CACurrentMediaTime() - start) }
         return drawn
+    }
+}
+
+extension MTLCommandBuffer {
+    var loomGPUSeconds: Double {
+        guard #available(macOS 10.15, *) else { return 0 }
+        return gpuEndTime - gpuStartTime
     }
 }

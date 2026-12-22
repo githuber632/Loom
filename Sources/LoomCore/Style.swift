@@ -147,7 +147,11 @@ public enum ColorRef: Hashable {
     public static func mixedComponents(_ a: [Double], _ b: [Double], _ t: Double) -> [Double] {
         let alpha = a[3] + (b[3] - a[3]) * t
         guard alpha > 0 else { return [0, 0, 0, 0] }
-        return (0..<3).map { (a[$0] * a[3] + (b[$0] * b[3] - a[$0] * a[3]) * t) / alpha } + [alpha]
+        let mixed: [Double] = (0..<3).map { (index: Int) -> Double in
+            let from: Double = a[index] * a[3]
+            return (from + (b[index] * b[3] - from) * t) / alpha
+        }
+        return mixed + [alpha]
     }
 
     static func components(_ v: UInt32) -> [Double] {

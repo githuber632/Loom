@@ -53,10 +53,10 @@ final class HostImages: LoomImageSource {
     private static func drawPhoto(_ seed: Int) -> CGImage? {
         guard let context = context(512) else { return nil }
         var random = SeededRandom(UInt64(seed) + 77)
-        context.setFillColor(CGColor(srgbRed: 0.8, green: 0.85, blue: 0.9, alpha: 1))
+        context.setFillColor(CGColor(colorSpace: LoomRasterSpace.sRGB, components: [0.8, 0.85, 0.9, 1]) ?? .black)
         context.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
         for _ in 0..<60 {
-            context.setFillColor(CGColor(srgbRed: random.unit(), green: random.unit(), blue: random.unit(), alpha: 0.5))
+            context.setFillColor(CGColor(colorSpace: LoomRasterSpace.sRGB, components: [random.unit(), random.unit(), random.unit(), 0.5]) ?? .black)
             let side = 40 + random.unit() * 240
             context.fillEllipse(in: CGRect(x: random.unit() * 512 - side / 2, y: random.unit() * 512 - side / 2, width: side, height: side))
         }

@@ -65,7 +65,9 @@ public enum LoomHeadless {
         canvas.bounds = CGRect(x: 0, y: 0, width: side.width, height: side.height)
         canvas.anchorPoint = .zero
         canvas.addSublayer(copy)
-        let renderer = CARenderer(mtlTexture: texture, options: [kCARendererColorSpace: LoomRasterSpace.sRGB, kCARendererMetalCommandQueue: queue])
+        var options: [AnyHashable: Any] = [kCARendererColorSpace: LoomRasterSpace.sRGB]
+        if #available(macOS 10.14, *) { options[kCARendererMetalCommandQueue] = queue }
+        let renderer = CARenderer(mtlTexture: texture, options: options)
         renderer.layer = canvas
         renderer.bounds = canvas.bounds
         CATransaction.commit()

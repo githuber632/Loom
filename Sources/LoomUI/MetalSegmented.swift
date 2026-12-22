@@ -96,7 +96,14 @@ extension LoomMetalGlassPipelines {
 
     static let shadowImageSides: [Double] = [54, 42, 36, 66, 90, 160]
 
-    static func layerOpacity(_ o: Double) -> Double { Double(Float16(Float((o * 255).rounded() / 255))) }
+    static func layerOpacity(_ o: Double) -> Double { Double(halfPrecision(Float((o * 255).rounded() / 255))) }
+
+    static func halfPrecision(_ x: Float) -> Float {
+        guard x.isFinite, x != 0 else { return x }
+        let step = Float(sign: .plus, exponent: max(x.exponent, -14) - 10, significand: 1)
+        let rounded = (x / step).rounded(.toNearestOrEven) * step
+        return abs(rounded) > 65504 ? (x < 0 ? -.infinity : .infinity) : rounded
+    }
 
     func vibrant(_ cb: MTLCommandBuffer, _ out: MTLTexture, _ v: LoomGlassVibrant, canvas: CGSize, scale: Double, gamma: Double) -> Bool {
         var p = [Float](repeating: 0, count: 76)
@@ -704,7 +711,7 @@ extension LoomMetalGlassPipelines {
         if let completion {
             cb.addCompletedHandler { done in
                 let ok = done.error == nil
-                let seconds = done.gpuEndTime - done.gpuStartTime
+                let seconds = done.loomGPUSeconds
                 DispatchQueue.main.async { completion(ok, seconds) }
             }
             cb.commit()

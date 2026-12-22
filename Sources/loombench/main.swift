@@ -34,7 +34,7 @@ struct Sample {
     }
 }
 
-final class Frames: ObservableObject {
+final class Frames {
     static var count = 0
 }
 

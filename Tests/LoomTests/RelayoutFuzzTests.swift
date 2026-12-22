@@ -530,7 +530,7 @@ final class RelayoutFuzzTests: XCTestCase {
                 }
             }
             outcome = RelayoutFuzzTests.run(seed: seed, steps: 120, tree: best, trace: true)
-            print("MINIMIZED seed \(seed)\n" + RelayoutFuzzTests.source(best) + "\n" + outcome.log.joined(separator: "\n") + "\n" + (outcome.failure?.split(separator: "\n").first.map(String.init) ?? ""))
+            print(["MINIMIZED seed \(seed)", RelayoutFuzzTests.source(best), outcome.log.joined(separator: "\n"), outcome.failure?.split(separator: "\n").first.map(String.init) ?? ""].joined(separator: "\n"))
             return
         }
         let seeds = Int(env["RELAYOUT_FUZZ_SEEDS"] ?? "") ?? 300
